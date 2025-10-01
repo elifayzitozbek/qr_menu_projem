@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-1">{{ category_title }}</h3>
+<p class="text-muted">Masa {{ table_no }}</p>
+<a class="btn btn-outline-secondary btn-sm mb-3" href="{{ url_for('categories', table_no=table_no) }}">← Kategorilere Dön</a>
+
+<form method="post" onsubmit="return packItems()">
+  <div class="row g-3">
+    {% for m in menu %}
+    <div class="col-12 col-md-6 col-xl-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">{{ m.name }}</h5>
+          <p class="card-text">₺{{ m.price }}</p>
+          <label class="form-label">Adet</label>
+          <input type="number" min="0" value="0" class="form-control qty" data-id="{{ m.id }}">
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <input type="hidden" name="items" id="items">
+  <button class="btn btn-primary btn-lg mt-3">Siparişi Gönder</button>
+</form>
+
+<script>
+function packItems(){
+  const arr = [];
+  document.querySelectorAll('.qty').forEach(el=>{
+    const q = parseInt(el.value || "0");
+    if(q > 0){ arr.push({ id: parseInt(el.dataset.id), qty: q }); }
+  });
+  document.getElementById('items').value = JSON.stringify(arr);
+  return true;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Kategoriler · QR Menü{% endblock %}
+{% block content %}
+  <h1 class="h4 mb-3">Kategoriler</h1>
+  <div class="row row-cols-2 row-cols-md-3 g-3">
+    {% for c in categories %}
+      <div class="col">
+        <a class="btn btn-outline-dark w-100" href="/c/{{ c.slug }}">{{ c.name }}</a>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

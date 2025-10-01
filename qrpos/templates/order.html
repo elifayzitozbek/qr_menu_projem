@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4 text-white">
+  <h2 class="brand-title mb-3">Sepet</h2>
+
+  {% if not order or not order.items %}
+    <div class="alert alert-warning">Sepetiniz boş. Menüden ürün ekleyin.</div>
+    <a class="btn btn-light" href="{{ url_for('menu_page') }}">Menüye Dön</a>
+  {% else %}
+    <div class="table-responsive">
+      <table class="table table-dark table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Ürün</th>
+            <th class="text-center">Adet</th>
+            <th class="text-end">Birim ₺</th>
+            <th class="text-end">Toplam ₺</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for oi in order.items %}
+            {% set satir = (oi.unit_price_snapshot or oi.item.price) * oi.qty %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ oi.item.name }}</div>
+                {% if oi.note %}<div class="small text-secondary">Not: {{ oi.note }}</div>{% endif %}
+              </td>
+              <td class="text-center">{{ oi.qty }}</td>
+              <td class="text-end">{{ "%.2f"|format(oi.unit_price_snapshot or oi.item.price) }}</td>
+              <td class="text-end">{{ "%.2f"|format(satir) }}</td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('order_remove', oiid=oi.id) }}">
+                  <button class="btn btn-sm btn-outline-danger">Sil</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="3" class="text-end">Genel Toplam</th>
+            <th class="text-end">{{ "%.2f"|format(genel_toplam) }} ₺</th>
+            <th></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="d-flex gap-2 justify-content-end">
+      <form method="post" action="{{ url_for('order_clear') }}">
+        <button class="btn btn-outline-light">Sepeti Temizle</button>
+      </form>
+      <form method="post" action="{{ url_for('order_submit') }}">
+        <button class="btn btn-success">Onayla</button>
+      </form>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

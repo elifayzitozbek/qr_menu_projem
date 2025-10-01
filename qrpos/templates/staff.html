@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4 text-white">
+  <!-- başlık + menü yönetimi butonu -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="brand-title m-0">Personel Paneli</h2>
+    <a class="btn btn-sm btn-outline-light" href="{{ url_for('staff_menu') }}">
+      Menü Yönetimi
+    </a>
+  </div>
+
+  <div class="row g-3">
+    {% for t in tables %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card table-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <h5 class="m-0">{{ t.name }}</h5>
+              <span class="badge {{ 'text-bg-success' if t.status=='EMPTY' else 'text-bg-warning' }}">{{ t.status }}</span>
+            </div>
+
+            {% if open_orders.get(t.id) %}
+              {% set o = open_orders.get(t.id) %}
+              <div class="mt-2 small">
+                Son Sipariş ID: #{{ o.id }} — Durum: <strong>{{ o.status }}</strong>
+              </div>
+              <a class="btn btn-sm btn-primary mt-2" href="{{ url_for('staff_order', tid=t.id) }}">
+                Siparişi Aç
+              </a>
+            {% else %}
+              <a class="btn btn-sm btn-outline-light mt-2" href="{{ url_for('staff_open_table', tid=t.id) }}">
+                Yeni Sipariş Başlat
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4 text-white">
+  <h2 class="brand-title mb-3">Masa Seç</h2>
+  <form method="post" class="row g-2">
+    <div class="col-auto">
+      <select name="table_id" class="form-select">
+        {% for t in tables %}
+        <option value="{{ t }}">Masa {{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-primary">Devam</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

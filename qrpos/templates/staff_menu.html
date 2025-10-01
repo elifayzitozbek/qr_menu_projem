@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <h2>Menü Yönetimi</h2>
+  <p><a class="btn btn-primary" href="{{ url_for('staff_item_new') }}">+ Yeni Ürün</a></p>
+
+  {% for c in categories %}
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>{{ c.name }}</strong>
+        <small>({{ (items_by_cat[c.id] or [])|length }} ürün)</small>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead>
+            <tr>
+              <th>Ad</th><th>Açıklama</th><th class="text-end">Fiyat</th><th>Durum</th><th style="width:180px">İşlemler</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for it in items_by_cat[c.id] %}
+            <tr class="{{ '' if it.active else 'table-secondary' }}">
+              <td>{{ it.name }}</td>
+              <td>{{ it.description }}</td>
+              <td class="text-end">{{ "%.2f"|format(it.price) }} {{ it.currency or '₺' }}</td>
+              <td>{{ 'Aktif' if it.active else 'Pasif' }}</td>
+              <td>
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('staff_item_edit', item_id=it.id) }}">Düzenle</a>
+                <form class="d-inline" method="post" action="{{ url_for('staff_item_toggle', item_id=it.id) }}">
+                  <button class="btn btn-sm btn-outline-warning" type="submit">{{ 'Pasifleştir' if it.active else 'Aktifleştir' }}</button>
+                </form>
+                <form class="d-inline" method="post" action="{{ url_for('staff_item_delete', item_id=it.id) }}" onsubmit="return confirm('Silinsin mi?');">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Sil</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="text-center text-muted">Bu kategoride ürün yok.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

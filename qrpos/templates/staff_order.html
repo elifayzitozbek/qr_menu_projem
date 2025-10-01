@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4 text-white">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="brand-title m-0">{{ table.name }} — Sipariş #{{ order.id }}</h2>
+    <a class="btn btn-sm btn-outline-light" href="{{ url_for('staff_home') }}">← Listeye Dön</a>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <form method="post" action="{{ url_for('staff_update_status', oid=order.id) }}" class="row gy-2 gx-2 align-items-center">
+        <div class="col-auto">
+          <label class="col-form-label">Sipariş Durumu</label>
+        </div>
+        <div class="col-auto">
+          <select name="status" class="form-select form-select-sm">
+            {% for s in ['OPEN','SUBMITTED','PREPARING','SERVED','PAID','CANCELED'] %}
+              <option value="{{ s }}" {{ 'selected' if order.status==s else '' }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-sm btn-primary">Güncelle</button>
+        </div>
+      </form>
+
+      <hr class="my-3">
+      <form method="post"
+            action="{{ url_for('staff_paid_reset', tid=table.id) }}"
+            onsubmit="return confirm('Hesap Ödendi ve masa SIFIRLANSIN mı? (Açık sipariş kalemleri temizlenir)');">
+        <button class="btn btn-danger">Hesap Ödendi – Masayı Sıfırla</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-dark table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Ürün</th>
+          <th>Adet</th>
+          <th>Birim ₺</th>
+          <th>Toplam ₺</th>
+          <th>Not</th>
+          <th>Durum</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% set genel = 0 %}
+        {% for oi in order.items %}
+          {% set satir = (oi.unit_price_snapshot or oi.item.price) * oi.qty %}
+          {% set genel = genel + satir %}
+          <tr>
+            <td>{{ oi.item.name }}</td>
+            <td>{{ oi.qty }}</td>
+            <td>{{ "%.2f"|format(oi.unit_price_snapshot or oi.item.price) }}</td>
+            <td>{{ "%.2f"|format(satir) }}</td>
+            <td>{{ oi.note or '-' }}</td>
+            <td>
+              <form method="post" action="{{ url_for('staff_update_item_status', oiid=oi.id) }}" class="d-flex gap-2 align-items-center">
+                <select name="status" class="form-select form-select-sm" style="width:auto">
+                  {% for s in ['SUBMITTED','PREPARING','SERVED'] %}
+                    <option value="{{ s }}" {{ 'selected' if (oi.status or 'SUBMITTED')==s else '' }}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+                <button class="btn btn-sm btn-primary">Kaydet</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th colspan="3" class="text-end">Genel</th>
+          <th>{{ "%.2f"|format(genel) }} ₺</th>
+          <th colspan="2"></th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+{% endblock %}
